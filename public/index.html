@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="State of the art Restaurant Management System Dashboard. Complete POS, KDS, Reservation, Inventory, and Analytics.">
+  <title>Lumina - Restaurant Management System</title>
+  <!-- Google Fonts: Outfit and Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- BACKGROUND NEON GLOWS -->
+  <div class="glow-bg">
+    <div class="glow-circle blue"></div>
+    <div class="glow-circle purple"></div>
+  </div>
+
+  <div class="app-container">
+    
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-icon">✨</span>
+        <h2>Lumina</h2>
+        <span class="logo-sub">RESTAURANT OS</span>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="pos" id="tab-pos-btn">
+          <span class="nav-icon">🛒</span>
+          <span class="nav-text">POS Terminal</span>
+        </button>
+        <button class="nav-btn" data-tab="kds" id="tab-kds-btn">
+          <span class="nav-icon">🍳</span>
+          <span class="nav-text">Kitchen Display</span>
+          <span class="badge badge-alert hidden" id="kds-alert-badge">0</span>
+        </button>
+        <button class="nav-btn" data-tab="tables" id="tab-tables-btn">
+          <span class="nav-icon">🪑</span>
+          <span class="nav-text">Tables & Book</span>
+        </button>
+        <button class="nav-btn" data-tab="inventory" id="tab-inventory-btn">
+          <span class="nav-icon">📦</span>
+          <span class="nav-text">Inventory Stock</span>
+          <span class="badge badge-danger hidden" id="inv-alert-badge">!</span>
+        </button>
+        <button class="nav-btn" data-tab="analytics" id="tab-analytics-btn">
+          <span class="nav-icon">📈</span>
+          <span class="nav-text">Analytics Hub</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-status">
+          <span class="status-indicator online"></span>
+          <span class="status-text">Core DB Connected</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN DISPLAY PANEL -->
+    <main class="main-content">
+      
+      <!-- HEADER -->
+      <header class="main-header">
+        <div class="header-title">
+          <h1 id="view-title">POS Terminal</h1>
+          <p id="view-subtitle" class="text-muted">Assemble orders, manage tables, and check ingredients availability</p>
+        </div>
+        <div class="header-actions">
+          <div class="live-clock" id="live-clock">16:45:00</div>
+          <button class="btn btn-secondary btn-icon-only" id="btn-refresh" title="Force Sync Database">
+            🔄
+          </button>
+        </div>
+      </header>
+
+      <!-- NOTIFICATIONS OVERLAY (DYNAMIC ALERTS) -->
+      <div id="alert-banner-container" class="alert-banner-container"></div>
+
+      <!-- VIEW MODULES -->
+      <div class="view-panel">
+        
+        <!-- 1. POS TERMINAL VIEW -->
+        <section class="view-section active" id="view-pos">
+          <div class="pos-layout">
+            
+            <!-- Left Side: Menu Grid & Filters -->
+            <div class="pos-menu-panel">
+              <div class="category-tabs">
+                <button class="category-btn active" data-category="All">All Items</button>
+                <button class="category-btn" data-category="Mains">Mains</button>
+                <button class="category-btn" data-category="Starters">Starters</button>
+                <button class="category-btn" data-category="Drinks">Drinks</button>
+                <button class="category-btn" data-category="Desserts">Desserts</button>
+              </div>
+              
+              <div class="menu-grid" id="menu-items-grid">
+                <!-- Dynamically rendered menu items cards -->
+                <div class="loader-container">
+                  <div class="spinner"></div>
+                  <p>Loading chef's menu...</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side: Order Cart -->
+            <aside class="pos-cart-panel glass-card">
+              <div class="cart-header">
+                <h3>Order Assembly</h3>
+                <button class="btn-clear-cart" id="btn-clear-cart">Clear Cart</button>
+              </div>
+
+              <!-- Order Configurations -->
+              <div class="cart-config">
+                <div class="form-group">
+                  <label for="order-type">Order Type</label>
+                  <select id="order-type" class="form-select">
+                    <option value="Dine-In">Dine-In</option>
+                    <option value="Takeaway">Takeaway</option>
+                  </select>
+                </div>
+                <div class="form-group" id="table-select-group">
+                  <label for="order-table">Select Table</label>
+                  <select id="order-table" class="form-select">
+                    <!-- Loaded dynamically -->
+                  </select>
+                </div>
+              </div>
+
+              <!-- Cart List -->
+              <div class="cart-items-list" id="cart-items-list">
+                <div class="empty-cart-state">
+                  <span class="empty-icon">🍽️</span>
+                  <p>Your shopping basket is empty.</p>
+                  <span class="empty-hint">Select dishes from the menu to build an order</span>
+                </div>
+              </div>
+
+              <!-- Cart Calculations -->
+              <div class="cart-totals">
+                <div class="total-row">
+                  <span>Subtotal</span>
+                  <span id="cart-subtotal">$0.00</span>
+                </div>
+                <div class="total-row">
+                  <span>Service Tax (10%)</span>
+                  <span id="cart-tax">$0.00</span>
+                </div>
+                <div class="total-row grand-total">
+                  <span>Grand Total</span>
+                  <span id="cart-grandtotal">$0.00</span>
+                </div>
+                
+                <button class="btn btn-primary btn-block btn-large mt-3" id="btn-place-order">
+                  🚀 Send to Kitchen
+                </button>
+              </div>
+            </aside>
+
+          </div>
+        </section>
+
+        <!-- 2. KITCHEN DISPLAY SYSTEM VIEW -->
+        <section class="view-section" id="view-kds">
+          <div class="kds-filters mb-3">
+            <button class="btn btn-secondary active filter-kds-btn" data-status="All">Active Orders</button>
+            <button class="btn btn-secondary filter-kds-btn" data-status="Pending">Pending</button>
+            <button class="btn btn-secondary filter-kds-btn" data-status="Cooking">Cooking</button>
+            <button class="btn btn-secondary filter-kds-btn" data-status="Ready">Ready / Served</button>
+          </div>
+          
+          <div class="kds-grid" id="kds-orders-grid">
+            <!-- Dynamically populated active kitchen tickets -->
+          </div>
+        </section>
+
+        <!-- 3. TABLES & RESERVATIONS VIEW -->
+        <section class="view-section" id="view-tables">
+          <div class="tables-layout">
+            
+            <!-- Left Side: Table Layout Floor Grid -->
+            <div class="tables-floor-panel">
+              <div class="panel-header mb-3">
+                <h3>Dine-In Floor Map</h3>
+                <div class="legend">
+                  <span class="legend-item"><span class="dot available"></span> Available</span>
+                  <span class="legend-item"><span class="dot occupied"></span> Occupied</span>
+                  <span class="legend-item"><span class="dot reserved"></span> Reserved</span>
+                </div>
+              </div>
+              
+              <div class="tables-grid" id="tables-floor-grid">
+                <!-- Dynamically rendered physical tables map -->
+              </div>
+            </div>
+
+            <!-- Right Side: Reservations Manager -->
+            <div class="tables-reservations-panel">
+              
+              <!-- Reservation Booking Glass Card -->
+              <div class="glass-card p-4 mb-4">
+                <h3 class="mb-3">Table Reservation Booking</h3>
+                
+                <form id="reservation-form">
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="res-name">Customer Name</label>
+                      <input type="text" id="res-name" class="form-input" placeholder="e.g. Liam Neeson" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="res-phone">Phone Number</label>
+                      <input type="tel" id="res-phone" class="form-input" placeholder="e.g. 555-0199" required>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="res-email">Email Address</label>
+                    <input type="email" id="res-email" class="form-input" placeholder="e.g. liam@example.com" required>
+                  </div>
+
+                  <div class="form-grid-3">
+                    <div class="form-group">
+                      <label for="res-date">Date</label>
+                      <input type="date" id="res-date" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="res-time">Time Slot</label>
+                      <select id="res-time" class="form-select" required>
+                        <option value="12:00">12:00 PM (Lunch)</option>
+                        <option value="13:30">01:30 PM (Lunch)</option>
+                        <option value="17:30">05:30 PM (Dinner)</option>
+                        <option value="19:00">07:00 PM (Dinner)</option>
+                        <option value="20:30">08:30 PM (Dinner)</option>
+                        <option value="22:00">10:00 PM (Late)</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="res-guests">Guests</label>
+                      <input type="number" id="res-guests" class="form-input" min="1" max="12" value="2" required>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="res-table-select">Select Table</label>
+                    <select id="res-table-select" class="form-select" required>
+                      <option value="">-- Choose Date & Time First --</option>
+                    </select>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary btn-block mt-3" id="btn-submit-reservation">
+                    📅 Confirm Reservation
+                  </button>
+                </form>
+              </div>
+
+              <!-- Active Reservations List -->
+              <div class="glass-card p-4">
+                <h3 class="mb-3">Today's Reservations Book</h3>
+                <div class="reservations-list" id="reservations-list">
+                  <!-- Rendered dynamically -->
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. INVENTORY STOCK VIEW -->
+        <section class="view-section" id="view-inventory">
+          <div class="inventory-layout">
+            
+            <!-- Left Side: Table of stock levels -->
+            <div class="inventory-table-panel glass-card p-4">
+              <div class="panel-header mb-3">
+                <h3>Raw Ingredients Stocks</h3>
+                <button class="btn btn-secondary" id="btn-refresh-inventory">🔄 Refresh Stock</button>
+              </div>
+              
+              <div class="table-responsive">
+                <table class="premium-table">
+                  <thead>
+                    <tr>
+                      <th>Ingredient Name</th>
+                      <th>Current Quantity</th>
+                      <th>Unit</th>
+                      <th>Safety Level</th>
+                      <th>Status Badge</th>
+                      <th>Restock Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inventory-table-body">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right Side: Restock Control Pane -->
+            <div class="inventory-restock-panel glass-card p-4">
+              <h3 class="mb-3">Quick Inventory Adjustment</h3>
+              <p class="text-muted mb-4">Replenish raw supplies and raise safety thresholds</p>
+              
+              <form id="restock-form">
+                <div class="form-group">
+                  <label for="restock-ingredient-select">Select Ingredient</label>
+                  <select id="restock-ingredient-select" class="form-select" required>
+                    <!-- Loaded dynamically -->
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label for="restock-qty">Update Quantity Level</label>
+                  <div class="quantity-input-group">
+                    <input type="number" id="restock-qty" class="form-input" min="0" required>
+                    <span class="input-unit-label" id="restock-unit-badge">unit</span>
+                  </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block mt-3" id="btn-submit-restock">
+                  💾 Update Inventory Stock
+                </button>
+              </form>
+
+              <div class="alerts-summary-box mt-4" id="inventory-alerts-box">
+                <!-- Renders ingredients below reorder level -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- 5. ANALYTICS & REPORTS VIEW -->
+        <section class="view-section" id="view-analytics">
+          <!-- Cards Layout: Overall Stats -->
+          <div class="analytics-stats-grid mb-4">
+            <div class="stat-card glass-card">
+              <span class="stat-icon revenue">💵</span>
+              <div class="stat-info">
+                <span class="stat-label">Daily Revenue</span>
+                <h2 id="metric-revenue">$0.00</h2>
+                <p class="stat-change positive">📈 Live transactions</p>
+              </div>
+            </div>
+            
+            <div class="stat-card glass-card">
+              <span class="stat-icon orders">🧾</span>
+              <div class="stat-info">
+                <span class="stat-label">Orders Settle</span>
+                <h2 id="metric-orders">0</h2>
+                <p class="stat-change positive">🛍️ Completed sales</p>
+              </div>
+            </div>
+
+            <div class="stat-card glass-card">
+              <span class="stat-icon average">🧮</span>
+              <div class="stat-info">
+                <span class="stat-label">Avg Order Value</span>
+                <h2 id="metric-avg-order">$0.00</h2>
+                <p class="text-muted">Across all sales</p>
+              </div>
+            </div>
+
+            <div class="stat-card glass-card">
+              <span class="stat-icon alerts">⚠️</span>
+              <div class="stat-info">
+                <span class="stat-label">Low Stock Alerts</span>
+                <h2 id="metric-alerts" class="text-danger">0</h2>
+                <p class="text-muted" id="metric-alerts-status">Ingredients critical</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Layout -->
+          <div class="analytics-charts-grid">
+            
+            <!-- Sales Trends Bar Chart -->
+            <div class="chart-card glass-card p-4">
+              <h3 class="mb-2">Revenue Trend</h3>
+              <p class="text-muted mb-4">Real-time daily sales figures over the last week</p>
+              <div class="sales-chart-container" id="sales-chart-bars">
+                <!-- Custom bars populated via JavaScript -->
+              </div>
+            </div>
+
+            <!-- Popular Items Bar Rank -->
+            <div class="chart-card glass-card p-4">
+              <h3 class="mb-2">Popular Dishes</h3>
+              <p class="text-muted mb-4">Volume ranking based on active and completed orders</p>
+              <div class="popular-list-container" id="popular-items-list">
+                <!-- Popular list custom bars -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Stock Alerts Terminal Log -->
+          <div class="glass-card p-4 mt-4">
+            <h3 class="mb-2">Critical Supply Logs</h3>
+            <p class="text-muted mb-3">System generated stock level alerts and safety warnings</p>
+            <div class="terminal-log" id="supply-alerts-terminal">
+              <!-- Logs loaded dynamically -->
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- SCRIPT -->
+  <script src="app.js"></script>
+</body>
+</html>
