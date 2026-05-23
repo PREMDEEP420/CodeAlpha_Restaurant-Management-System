@@ -84,6 +84,32 @@ const Reservation = mongoose.model('Reservation', reservationSchema);
 const Order = mongoose.model('Order', orderSchema);
 
 // ==========================================
+// 6. USER SCHEMA (Authentication)
+// ==========================================
+const crypto = require('crypto');
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  email: { type: String, required: true, unique: true },
+  role: { type: String, enum: ['admin', 'staff', 'customer'], default: 'customer' },
+  passwordHash: { type: String, required: true },
+  salt: { type: String, required: true }
+});
+
+userSchema.methods.validatePassword = function (password) {
+  const hash = crypto.pbkdf2Sync(password, this.salt, 100000, 64, 'sha512').toString('hex');
+  return this.passwordHash === hash;
+};
+
+userSchema.statics.createUser = async function (name, email, password, role = 'customer') {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const passwordHash = crypto.pbkdf2Sync(password, salt, 100000, 64, 'sha512').toString('hex');
+  const user = new this({ name, email, role, passwordHash, salt });
+  return await user.save();
+};
+
+const User = mongoose.model('User', userSchema);
+
+// ==========================================
 // AUTOMATIC DATABASE SEEDER
 // ==========================================
 async function seedDatabase() {
@@ -257,10 +283,23 @@ async function seedDatabase() {
       }
     ];
 
-    await Order.insertMany(historicalOrders);
-    console.log('Seeded initial orders history.');
+      await Order.insertMany(historicalOrders);
+      console.log('Seeded initial orders history.');
 
-    console.log('Database seeding successfully finished!');
+      // Seed default users if not present
+      const existingUsers = await User.countDocuments();
+      if (existingUsers === 0) {
+        await Promise.all([
+          User.createUser('Admin User', 'admin@restaurant.com', 'AdminPass123', 'admin'),
+          User.createUser('Staff User', 'staff@restaurant.com', 'StaffPass123', 'staff'),
+          User.createUser('Customer User', 'customer@restaurant.com', 'CustomerPass123', 'customer')
+        ]);
+        console.log('Seeded default user accounts.');
+      } else {
+        console.log('User accounts already exist. Skipping user seed.');
+      }
+
+      console.log('Database seeding successfully finished!');
   } catch (error) {
     console.error('Error seeding database:', error);
   }
@@ -272,5 +311,6 @@ module.exports = {
   Table,
   Reservation,
   Order,
+  User,
   seedDatabase
 };

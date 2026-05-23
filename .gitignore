@@ -1,0 +1,30 @@
+# Dependency directories
+backend/node_modules/
+node_modules/
+
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Environment variables (secret credentials)
+backend/.env
+backend/.env.local
+backend/.env.production
+backend/.env.development
+.env
+
+# IDE / Editor configurations
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?node_modules/
+.env
+node_modules/
+.env
+node_modules/
+.env
+dist/
+build/
